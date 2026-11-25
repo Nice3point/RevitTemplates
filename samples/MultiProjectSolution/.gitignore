@@ -7,10 +7,12 @@
 *obj/
 *bin/
 *temp/
+TestResults/
 
 #Build output folder
 /output/
 /.modularpipelines/
+/artifacts/
 BenchmarkDotNet.Artifacts/
 
 #User-specific files
