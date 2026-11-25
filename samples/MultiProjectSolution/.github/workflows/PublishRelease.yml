@@ -30,6 +30,9 @@ jobs:
           git tag ${{ github.event.inputs.version }}
           git push origin ${{ github.event.inputs.version }}
 
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+
       - name: Cache packages
         uses: actions/cache@v6
         with:
