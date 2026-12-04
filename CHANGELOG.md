@@ -124,10 +124,14 @@ foreach (var scope in scopes)
 ```
 
 - The per-user and the per-machine packages are separate WixSharp projects. A setting of one package doesn't reach the other.
-- The cabinets are declared in `Project.Media`. The installer doesn't edit the generated WiX source.
+- The cabinets are declared in `Project.Media`, not in the generated WiX source.
+- A package installs no empty directory. A folder of the publish output whose files the file sets exclude, such as a folder with only `.pdb` files, is left out.
+- Uninstalling a package removes each directory it created once the directory is empty.
 
 ### Other changes
 
+- The installer step deletes the temporary WiX folder when the installer build fails.
+- The release step opens the assets it uploads to GitHub for reading only.
 - The clean step is created only in a solution with the installer or the bundle, where `pack` runs it.
 - `.gitignore` excludes `.modularpipelines`, the folder where ModularPipelines saves a report of every run.
 - The readme of the solution lists .NET 11 as a prerequisite and the commands of the build for the options of the solution.
