@@ -58,8 +58,6 @@ public static class PackageLayout
             };
 
             project.RemoveDialogsBetween(NativeDialogs.WelcomeDlg, NativeDialogs.CustomizeDlg);
-
-            // A wildcard adds every directory of the build output, including one whose files the file set excludes.
             project.ResolveWildCards(pruneEmptyDirectories: true);
             project.WixSourceGenerated += WriteFolderRemovalToWixSource;
 
