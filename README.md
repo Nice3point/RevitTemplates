@@ -5,23 +5,23 @@
     </picture>
 </p>
 
-## Create your Add-In for Revit on the .NET platform
+## Create your add-in for Revit on the .NET platform
 
 [![Nuget](https://img.shields.io/nuget/vpre/Nice3point.Revit.Templates?style=for-the-badge&color=1A1A1A&labelColor=C42A2A)](https://www.nuget.org/packages/Nice3point.Revit.Templates)
 [![Downloads](https://img.shields.io/nuget/dt/Nice3point.Revit.Templates?style=for-the-badge&color=1A1A1A&labelColor=C42A2A)](https://www.nuget.org/packages/Nice3point.Revit.Templates)
 [![Last Commit](https://img.shields.io/github/last-commit/Nice3point/RevitTemplates/develop?style=for-the-badge&color=1A1A1A&labelColor=C42A2A)](https://github.com/Nice3point/RevitTemplates/commits/develop)
 
-This repository contains a collection of project templates for creating Revit Add-Ins.
+This repository contains a collection of project templates for creating Revit add-ins.
 
-## Template Features
+## Template features
 
 - Multi-target Revit API version support
 - WPF support with MVVM architecture
-- Dependency Injection support
+- Dependency injection support
 - Logging support with Microsoft.Extensions.Logging
 - Custom MSBuild SDK for simplified development
 - Assembly isolation support for .NET Core builds
-- Modern build system for building, testing and packaging
+- Modern build system for building, testing, and packaging
 - Automatic versioning for releases
 - Ready-to-use installer and Autodesk Store bundle projects
 - Pre-configured CI/CD pipelines for GitHub and Azure DevOps
