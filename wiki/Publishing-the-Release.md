@@ -1,30 +1,33 @@
-The entire release process in different configurations is available in the cloud, you no longer need to manually carry out routine operations to deliver a product
-to your users. 
+The whole release process runs in the cloud, in different configurations.
+You don't need to deliver the product to your users by hand.
 The templates contain customized workflows for some popular pipelines.
 
-## Table of content
+## Table of contents
 
 <!-- TOC -->
-* [Publishing Releases](#publishing-releases)
-  * [Updating the Changelog](#updating-the-changelog)
-  * [Creating a new Release from the JetBrains Rider](#creating-a-new-release-from-the-jetbrains-rider)
-  * [Creating a new Release from the Terminal](#creating-a-new-release-from-the-terminal)
-  * [Creating a new Release on GitHub](#creating-a-new-release-on-github)
+* [Publishing releases](#publishing-releases)
+  * [Updating the changelog](#updating-the-changelog)
+  * [Creating a new release from JetBrains Rider](#creating-a-new-release-from-jetbrains-rider)
+  * [Creating a new release from the terminal](#creating-a-new-release-from-the-terminal)
+  * [Creating a new release on GitHub](#creating-a-new-release-on-github)
   * [Creating a new release on Azure DevOps](#creating-a-new-release-on-azure-devops)
 * [Dependency conflicts](#dependency-conflicts)
   * [Dependency isolation](#dependency-isolation)
   * [Dependency repacking](#dependency-repacking)
 <!-- TOC -->
 
-## Publishing Releases
+## Publishing releases
 
-Releases are managed by creating new [Git tags](https://git-scm.com/book/en/v2/Git-Basics-Tagging).
-A tag in Git used to capture a snapshot of the project at a particular point in time, with the ability to roll back to a previous version.
+To publish a release, create a [Git tag](https://git-scm.com/book/en/v2/Git-Basics-Tagging).
+A tag captures a snapshot of the project at a particular point in time.
+You can roll back to a tagged version later.
 
-The build system uses [GitVersion.Tool](https://gitversion.net/docs/) to automatically determine the Release version based on the Git history and tags. 
-If a tag is present on the current commit, the version will match the tag. If no tag is specified, the tool automatically generates a release version based on the branch name and commit history.
+The build system determines the release version from the Git history and tags with [GitVersion.Tool](https://gitversion.net/docs/).
+If the current commit has a tag, the version matches the tag.
+Without a tag, the tool generates the version from the branch name and the commit history.
 
-You can also specify a fixed version by setting the `Version` property in the `build/appsettings.json` file. This will override the version determined by GitVersion.Tool.
+To use a fixed version, set the `Version` property in the `build/appsettings.json` file.
+The fixed version overrides the version from GitVersion.Tool.
 
 Tags can follow the format `version` or `version-stage.n.date` for pre-releases, where:
 
@@ -33,8 +36,8 @@ Tags can follow the format `version` or `version-stage.n.date` for pre-releases,
     - `2.3.0`
 - **stage** specifies the release stage:
     - `alpha` - represents early iterations that may be unstable or incomplete.
-    - `beta` - represents a feature-complete version but may still contain some bugs.
-- **n** prerelease increment (optional):
+    - `beta` - represents a feature-complete version that may still contain some bugs.
+- **n** specifies the prerelease increment (optional):
     - `1` - first alpha prerelease
     - `2` - second alpha prerelease
 - **date** specifies the date of the pre-release (optional):
@@ -50,23 +53,27 @@ For example:
 | Beta    | 1.0.0-beta.2.20250101  |
 | Release | 1.0.0                  |
 
-### Updating the Changelog
+### Updating the changelog
 
-Updating the changelog is optional. If you provide a changelog, the build system will use it for the release notes. 
-If no entry is found for the current version, GitHub will automatically generate release notes based on your pull requests and commits.
+Updating the changelog is optional.
+If you provide a changelog, the build system uses it for the release notes.
+If the changelog has no entry for the current version, GitHub generates the release notes from your pull requests and commits.
 
 To update the changelog manually:
 
 1. Navigate to the solution root.
 2. Open the file **CHANGELOG.md**.
-3. Add a section for your version. The version separator is the `#` symbol.
-4. Specify the release number e.g. `# 1.0.0` or `# 25.01.01 v1.0.0`, the format does not matter, the main thing is that it contains the version.
-5. In the lines below, write a changelog for your version, style to your taste. For example, you will find changelog for version 1.0.0, do the same.
+3. Add a section for your version.
+   The version separator is the `#` symbol.
+4. Specify the release number, for example, `# 1.0.0` or `# 25.01.01 v1.0.0`.
+   Any format works if the heading contains the version.
+5. In the lines below, write the changes of your version in any style.
+   For example, follow the entry for version 1.0.0 in the changelog.
 6. Make a commit.
 
-### Creating a new Release from the JetBrains Rider
+### Creating a new release from JetBrains Rider
 
-JetBrains provides a handy UI for creating a tag, it can be created in a few steps:
+To create a tag in JetBrains Rider:
 
 1. Open JetBrains Rider.
 2. Navigate to the **Git** tab.
@@ -76,15 +83,16 @@ JetBrains provides a handy UI for creating a tag, it can be created in a few ste
 
 4. Navigate to the **Git** panel.
 5. Expand the **Tags** section.
-6. Right-click on the newly created tag and select **Push to origin**.
+6. Right-click the tag and select **Push to origin**.
 
    ![image](https://github.com/user-attachments/assets/b2349264-dd76-4c21-b596-93110f1f16cb)
 
-   This process will trigger the Release workflow and create a new Release on GitHub.
+   The push starts the Release workflow.
+   The workflow creates a release on GitHub.
 
-### Creating a new Release from the Terminal
+### Creating a new release from the terminal
 
-Alternatively, you can create and push tags using the terminal:
+You can also create and push a tag from the terminal:
 
 1. Navigate to the repository root and open the terminal.
 2. Use the following command to create a new tag:
@@ -92,61 +100,67 @@ Alternatively, you can create and push tags using the terminal:
    git tag 'version'
    ```
 
-   Replace `version` with the desired version, e.g., `1.0.0`.
-3. Push the newly created tag to the remote repository using the following command:
+   Replace `version` with the desired version, for example, `1.0.0`.
+3. Push the tag to the remote repository with the following command:
    ```shell
    git push origin 'version'
    ```
 
 > [!NOTE]  
-> The tag will reference your current commit, so verify you're on the correct branch and have fetched latest changes from remote first.
+> The tag references your current commit.
+> Before you create it, verify that you're on the correct branch and have fetched the latest changes from the remote.
 
-### Creating a new Release on GitHub
+### Creating a new release on GitHub
 
 To create releases directly on GitHub:
 
 1. Navigate to the **Actions** section on the repository page.
-2. Select **Publish Release** workflow.
-3. Click **Run workflow** button.
-4. (Optional) Specify the release version. If not specified, the system will automatically determine the version based on your Git history.
+2. Select the **Publish Release** workflow.
+3. Click the **Run workflow** button.
+4. (Optional) Specify the release version.
+   If you don't specify it, the build system determines the version from your Git history.
 5. Click **Run**.
 
    ![image](https://github.com/user-attachments/assets/088388c1-6055-4d21-8d22-70f047d8f104)
 
 > [!IMPORTANT]  
-> Set write permissions in the repository settings, this is a prerequisite for publishing a release.
+> Publishing a release requires write permissions.
+> Set them in the repository settings.
 > 
 > ![image](https://github.com/user-attachments/assets/2f1a37dc-d870-4d0d-949e-b5c8e2c34e57)  
 
 ### Creating a new release on Azure DevOps
 
-To create releases directly on Azure:
+To create releases directly on Azure DevOps:
 
 1. Navigate to the **Pipelines** section on the project page.
-2. Click **New pipeline** button and select the source repository.
+2. Click the **New pipeline** button and select the source repository.
 3. Save your pipeline.
-4. Click **Run pipeline** button.
-5. (Optional) Specify the release version. If not specified, the system will automatically determine the version based on your Git history.
+4. Click the **Run pipeline** button.
+5. (Optional) Specify the release version.
+   If you don't specify it, the build system determines the version from your Git history.
 6. Click **Run**.
 
    ![image](https://github.com/user-attachments/assets/39d2b173-3092-48a5-a9eb-7c0981708b07)
 
 > [!IMPORTANT]  
-> Set write permissions in the repository settings, this is a prerequisite for publishing a release.
+> Publishing a release requires write permissions.
+> Set them in the repository settings.
 > 
 > ![image](https://github.com/user-attachments/assets/378d357a-d99d-4094-a8ca-834babab5554)
 
 ## Dependency conflicts
 
-Plugins often use third-party dependencies and plugins from other developers may use these dependencies, but of different versions, causing Revit to conflict and crash.
-There is no way to control this process, so there are several ways to resolve this issue:
+Add-ins often use third-party dependencies.
+If another add-in loads a different version of the same dependency, Revit crashes on the conflict.
+You can't control the dependencies of other add-ins, but you can protect your own in one of two ways.
 
 ### Dependency isolation
 
-Starting with Revit version 2026, it provides dependency isolation in a separate [context](https://learn.microsoft.com/en-us/dotnet/core/dependency-loading/understanding-assemblyloadcontext).
-This helps you to use any version of dependencies, in the same domain.
+Starting with version 2026, Revit can isolate the dependencies of an add-in in a separate [context](https://learn.microsoft.com/en-us/dotnet/core/dependency-loading/understanding-assemblyloadcontext).
+An add-in with a separate context can use any version of a dependency in the same domain.
 
-To enable it, modify the `.addin` manifest:
+To enable the isolation, add `ManifestSettings` to the `.addin` manifest:
 
 ```xml
 <RevitAddIns>
@@ -162,16 +176,17 @@ To enable it, modify the `.addin` manifest:
 ```
 
 > [!NOTE]  
-> Adding `ManifestSettings` to the manifest for Revit earlier than 2026, will cause a crash.
-> Revit MSBuild SDK provides a fix for this issue during project building.
+> `ManifestSettings` in the manifest crashes Revit versions earlier than 2026.
+> The Revit MSBuild SDK removes the node for these versions when it publishes the add-in.
 
 ### Dependency repacking
 
-For older Revit versions before 2026, you can use ILRepack, a tool that repacks multiple DLLs into one.
-It does not support repackaging C++ dependencies, and may be unstable in some complex scenarios, so it is not recommended, but it is the only solution.
+For Revit versions before 2026, use ILRepack to repack multiple DLLs into one.
+ILRepack doesn't support C++ dependencies and can be unstable in complex scenarios.
+Use it only for the versions where isolation isn't available.
 
 To enable it, set the `IsRepackable` property to `true`.
-For C++ dependencies or dependencies that cause issues, add to the `RepackBinariesExcludes` property:
+Add C++ dependencies and dependencies that cause issues to the `RepackBinariesExcludes` property:
 
 ```xml
 <PropertyGroup>
@@ -181,6 +196,4 @@ For C++ dependencies or dependencies that cause issues, add to the `RepackBinari
 ```
 
 > [!NOTE]  
-> For repacking, Revit MSBuild SDK is used.
-> You can find more detailed documentation about it here
-> [Revit MSBuild SDK](MsBuild-Sdk) and here [ILRepack](https://www.nuget.org/packages/ILRepack).
+> For more information, see [Assembly repacking](MsBuild-Sdk#assembly-repacking) and the [ILRepack](https://www.nuget.org/packages/ILRepack) package.

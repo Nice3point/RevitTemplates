@@ -1,71 +1,67 @@
-By default, the `.dll` and `.addin` files are included for publishing.
-If you need to include additional files, such as configurations or family files, include them in the `Content` item.
+By default, publishing copies the `.dll` and `.addin` files.
+To publish other files, such as configuration or family files, add them to the `Content` item.
 
 ## Tagging third-party files
 
-All extra files that will be copied to the Revit Add-ins folder and also added to the installer must be tagged.
-First you need to change the `build action` for the file from `None` to `Content`
+Tag every extra file that the Revit Add-ins folder and the installer must contain.
+To tag a file, change its `build action` from `None` to `Content` and set `CopyToPublishDirectory` to `PreserveNewest` or `Always`:
 
 ```xml
 <ItemGroup>
-    <Content Include="Resources\Families\Window.rfa"/>
-    <Content Include="Resources\Music\Click.wav"/>
-    <Content Include="Resources\Images\Image.png"/>
-    <Content Include="README.md"/>
+    <Content Include="Resources\Families\Window.rfa" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="Resources\Music\Click.wav" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="Resources\Images\Image.png" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="README.md" CopyToPublishDirectory="PreserveNewest"/>
 </ItemGroup>
 ```
 
-The `PublishDirectory` property specifies which subfolder of the plugin the file should be copied to.
-If it is not specified, the files will be copied to the root add-in folder.
+Publishing skips a `Content` file without `CopyToPublishDirectory`.
+
+The `PublishDirectory` metadata specifies the subfolder of the add-in that receives the file.
+Without `PublishDirectory`, publishing copies the file to the root add-in folder:
 
 ```xml
 <ItemGroup>
-    <Content Include="Resources\Families\Window.rfa" PublishDirectory="Families"/>
-    <Content Include="Resources\Music\Click.wav" PublishDirectory="Music\Effects"/>
-    <Content Include="Resources\Images\Image.png" PublishDirectory="Images"/>
-    <Content Include="README.md"/>
+    <Content Include="Resources\Families\Window.rfa" PublishDirectory="Families" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="Resources\Music\Click.wav" PublishDirectory="Music\Effects" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="Resources\Images\Image.png" PublishDirectory="Images" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="README.md" CopyToPublishDirectory="PreserveNewest"/>
 </ItemGroup>
 ```
 
-To disable copying Content file, set `CopyToPublishDirectory="Never"`
+To add files with similar names, use [wildcards](https://docs.microsoft.com/en-us/visualstudio/msbuild/how-to-select-the-files-to-build):
 
 ```xml
 <ItemGroup>
-    <Content Include="Contributing.md" CopyToPublishDirectory="Never"/>
-</ItemGroup>
-```
-
-Remember to use [wildcards](https://docs.microsoft.com/en-us/visualstudio/msbuild/how-to-select-the-files-to-build) when adding files with similar names:
-
-```xml
-<ItemGroup>
-    <Content Include="Resources\Families\*"/>
-    <Content Include="Resources\Music\*.wav"/>
-    <Content Include="Resources\**\*"/>
-    <Content Include="Resources\**\*.png"/>
+    <Content Include="Resources\Families\*" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="Resources\Music\*.wav" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="Resources\**\*" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="Resources\**\*.png" CopyToPublishDirectory="PreserveNewest"/>
 </ItemGroup>
 ```
 
 - `Resources\Families\*` - all files in the `Families` folder inside the `Resources` folder.
-- `Resources\Music\*.wav` - all files with the extension `.wav` in the `Music` folder, which is located in the `Resources` folder.
-- `Resources\**\**` - all files in the `Resources` folder and all its subfolders.
-- `Resources\**\*\*.png` - all files with extension `.png` in the `Resources` folder and all its subfolders.
+- `Resources\Music\*.wav` - all files with the `.wav` extension in the `Music` folder inside the `Resources` folder.
+- `Resources\**\*` - all files in the `Resources` folder and all its subfolders.
+- `Resources\**\*.png` - all files with the `.png` extension in the `Resources` folder and all its subfolders.
 
 ## Publishing files
 
-Publishing is used to create a package of files used by the installers, as well as for local debugging of your add-in.
+Publishing collects the files that the installers pack.
+Local debugging uses the same files.
 
 > [!NOTE]  
-> For publishing, a Revit MSBuild SDK is used.
-> You can find more detailed documentation about it here: [Revit MSBuild SDK](MsBuild-Sdk)
+> For more information, see [Publishing](MsBuild-Sdk#publishing) in the Revit MSBuild SDK.
 
-Publishing files disabled by default.
+By default, publishing is disabled.
 To enable it, set `<PublishAddin>true</PublishAddin>` or `<DeployAddin>true</DeployAddin>`.
 
 > [!IMPORTANT]  
-> Publishing should only be enabled in the main project containing the `.addin` file.
+> Enable publishing only in the main project that contains the `.addin` file.
 
 ## Result
+
+With the files above, the Revit add-ins folder looks like this:
 
 ```text
 📂%AppData%\Autodesk\Revit\Addins\2025

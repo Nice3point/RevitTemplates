@@ -1,6 +1,6 @@
 # Revit MSBuild SDK
 
-MSBuild SDK for developing and publishing the add-ins for multiple Revit versions.
+The Revit MSBuild SDK is an MSBuild SDK for developing and publishing add-ins for multiple Revit versions.
 
 ## Table of contents
 
@@ -21,16 +21,16 @@ MSBuild SDK for developing and publishing the add-ins for multiple Revit version
 
 ## Features
 
-- Add-ins development for multiple Revit API versions from a single codebase.
-- Automatic Frameworks configuration. No need to manually set .NET versions for each Revit API version, the SDK does it for you.
-- Easy Testing automatically copies your add-in to Revit folders for quick testing.
-- Manifest patching automatically fixes .addin files to support breaking changes between Revit versions.
-- Clean Project Files removes all the messy boilerplates from your .csproj configuration.
+- Add-in development for multiple Revit API versions from a single codebase.
+- Automatic framework configuration: the SDK sets the .NET version for each Revit API version.
+- Local deployment copies your add-in to the Revit folders for quick testing.
+- Manifest patching adapts `.addin` files to breaking changes between Revit versions.
+- Clean project files: the `.csproj` file contains no boilerplate.
 - Cross-platform builds compile, publish, and repack the add-in on Windows, Linux, and macOS.
 
 ## Installation
 
-To use this SDK, you need to specify it in the `Sdk` attribute of the `<Project>` element in your `.csproj` file:
+To use the SDK, specify it in the `Sdk` attribute of the `<Project>` element in your `.csproj` file:
 
 ```xml
 <Project Sdk="Nice3point.Revit.Sdk/<version>">
@@ -40,11 +40,12 @@ To use this SDK, you need to specify it in the `Sdk` attribute of the `<Project>
 
 ## Preprocessor symbols
 
-Preprocessor symbols (`#define` constants) are used in conditional compilation to enable or exclude code based on the target Revit version.
-This ensures compatibility across multiple Revit versions without code duplication.
+Conditional compilation uses preprocessor symbols (`#define` constants) to include or exclude code for the target Revit version.
 
-The `OR_GREATER` symbols are cumulative and provide a cleaner way to handle version-specific API changes.
+The `OR_GREATER` symbols are cumulative.
 Each symbol indicates compatibility with the specified version and all newer versions.
+
+The generated constants depend on the current configuration and on the other configurations of the project:
 
 | Current configuration | Project configurations                 | Generated define constants                                                  |
 |-----------------------|:---------------------------------------|-----------------------------------------------------------------------------|
@@ -52,7 +53,7 @@ Each symbol indicates compatibility with the specified version and all newer ver
 | Release.R21           | Release.R20, Release.R21, Release.R22  | REVIT2021, REVIT2020_OR_GREATER, REVIT2021_OR_GREATER                       |
 | Release.2022          | Debug.2020, Release.2021, Release.2022 | REVIT2022, REVIT2020_OR_GREATER, REVIT2021_OR_GREATER, REVIT2022_OR_GREATER |
 
-Usage:
+For example, Revit 2021 changed the API for unit conversion:
 
 ```C#
 #if REVIT2021_OR_GREATER
@@ -70,8 +71,9 @@ To support removed APIs in newer versions of Revit, you can invert the constant:
 #endif
 ```
 
-Constants are generated from the names of project configurations.
-Supported formats: `Release.R25`, `Release.2025`, `2025 Release`. Two or four digits. If your project configurations do not contain metadata about the version, you can specify it explicitly:
+The SDK reads the Revit version from the configuration name.
+`Release.R25`, `Release.2025`, and `2025 Release` all target Revit 2025.
+If your project configurations don't contain the version, specify it explicitly:
 
 ```xml
 <PropertyGroup>
@@ -79,7 +81,8 @@ Supported formats: `Release.R25`, `Release.2025`, `2025 Release`. Two or four di
 </PropertyGroup>
 ```
 
-Preprocessor symbols generating is enabled by default, to disable implicit defines, set the `DisableImplicitRevitDefines` property:
+By default, the SDK generates the preprocessor symbols.
+To disable the implicit defines, set the `DisableImplicitRevitDefines` property:
 
 ```xml
 <PropertyGroup>
@@ -93,9 +96,10 @@ Depending on your workflow, you can either deploy the files locally for immediat
 
 ### Local deployment
 
-To copy Revit add-in files to the `%AppData%\Autodesk\Revit\Addins` folder after building a project, you can enable the `DeployAddin` property.
+To copy the add-in files to the `%AppData%\Autodesk\Revit\Addins` folder after the build, enable the `DeployAddin` property.
 
-Copying files helps attach the debugger to the add-in when Revit starts. This makes it easier to test the application or can be used for local development.
+Revit loads the copied add-in at startup.
+You can attach the debugger to it and test the add-in locally.
 
 ```xml
 <PropertyGroup>
@@ -103,9 +107,9 @@ Copying files helps attach the debugger to the add-in when Revit starts. This ma
 </PropertyGroup>
 ```
 
-When `DeployAddin` is enabled, `PublishAddin` is enabled implicitly.
+`DeployAddin` enables `PublishAddin` implicitly.
 
-You can override target folders:
+To change the target folders, set `AddinPublishDir` and `AddinDeployDir`:
 
 ```xml
 <PropertyGroup>
@@ -119,14 +123,14 @@ You can override target folders:
 
 _Default: Disabled_
 
-Should only be enabled in projects containing the Revit manifest file (`.addin`).
+Enable `DeployAddin` only in the project that contains the Revit manifest file (`.addin`).
 
-`Clean solution` or `Clean project` commands will delete the deployed files.
+The `Clean solution` and `Clean project` commands delete the deployed files.
 
 ### Publishing for distribution
 
-If your goal is to generate an installer or a bundle, enable the `PublishAddin` property.
-This configuration publishes the compiled files into the `bin\publish` folder.
+To create an installer or a bundle, enable the `PublishAddin` property.
+The SDK then publishes the compiled files to the `bin\publish` folder.
 
 ```xml
 <PropertyGroup>
@@ -138,8 +142,8 @@ _Default: Disabled_
 
 ### Publish extra content
 
-By default, all project files and dependencies required for the add-in to run, including the `.addin` manifest, are copied.
-If you need to include additional files, such as configuration or family files, include them in the `Content` item.
+By default, publishing copies every project file and dependency that the add-in needs to run, including the `.addin` manifest.
+To publish other files, such as configuration or family files, add them to the `Content` item:
 
 ```xml
 <ItemGroup>
@@ -149,10 +153,10 @@ If you need to include additional files, such as configuration or family files, 
 </ItemGroup>
 ```
 
-To enable copying Content files, set `CopyToPublishDirectory="Always"` or `CopyToPublishDirectory="PreserveNewest"`
+To copy a `Content` file, set `CopyToPublishDirectory="Always"` or `CopyToPublishDirectory="PreserveNewest"`.
 
-The `PublishDirectory` property specifies which subfolder of the add-in the file should be copied to.
-If it is not specified, the files will be copied to the root folder.
+The `PublishDirectory` metadata specifies the subfolder of the add-in that receives the file.
+Without `PublishDirectory`, publishing copies the file to the root folder:
 
 ```xml
 <ItemGroup>
@@ -163,7 +167,7 @@ If it is not specified, the files will be copied to the root folder.
 </ItemGroup>
 ```
 
-Result:
+After the build, the publish folder and the Revit add-ins folder contain the same files:
 
 ```text
 📂bin\publish; %AppData%\Autodesk\Revit\Addins\2025
@@ -185,10 +189,11 @@ Result:
 
 ## Assembly repacking
 
-Assembly repacking is used to merge multiple assemblies into a single Dll, primarily to avoid dependency conflicts between different add-ins.
+Assembly repacking merges multiple assemblies into a single DLL.
+Its main purpose is to avoid dependency conflicts between add-ins.
 
-If you need to repack assemblies into a single Dll, enable the `IsRepackable` property.
-[ILRepack](https://www.nuget.org/packages/ILRepack/) package 2.0.24 or later is required in your project.
+To repack the assemblies into a single DLL, enable the `IsRepackable` property.
+Your project must reference the [ILRepack](https://www.nuget.org/packages/ILRepack/) package 2.0.24 or later.
 
 ```xml
 <PropertyGroup>
@@ -198,7 +203,7 @@ If you need to repack assemblies into a single Dll, enable the `IsRepackable` pr
 
 _Default: false_
 
-To exclude certain assemblies from repacking if they cause unexpected behavior, specify them using the `RepackBinariesExcludes` property:
+If an assembly causes unexpected behavior after repacking, exclude it with the `RepackBinariesExcludes` property:
 
 ```xml
 <PropertyGroup>
@@ -206,19 +211,20 @@ To exclude certain assemblies from repacking if they cause unexpected behavior, 
 </PropertyGroup>
 ```
 
-Wildcards are supported.
-All binaries are repacked into the **publish** directory.
-The **bin** directory keeps the original assemblies, and a project that references the add-in, such as a test project.
-Repacking requires `PublishAddin` or `DeployAddin` enabled.
+`RepackBinariesExcludes` accepts wildcards.
 
-For .NET Core applications, it is recommended to disable this feature and use **Dependency Isolation**, which is available starting from Revit 2026.
+Repacking applies to the **publish** directory and requires `PublishAddin` or `DeployAddin`.
+Projects that reference the add-in, such as tests, use the original assemblies from the **bin** directory.
+
+For .NET Core applications, disable repacking and use **dependency isolation**.
+Revit supports dependency isolation starting with version 2026.
 
 ## Manifest patching
 
-By default, enabled target is used to modify the Revit `.addin` manifest to ensure backward compatibility between different Revit versions.
+By default, the SDK patches the Revit `.addin` manifest for backward compatibility between Revit versions.
 
-For example, if the manifest includes nodes or properties, which is only supported in newest Revit version, it will be removed for older versions.
-Currently, the SDK removes the `ManifestSettings` node for Revit versions older than 2026.
+If the manifest contains a node or property that only the newest Revit versions support, the SDK removes it for older versions.
+The SDK removes the `ManifestSettings` node for Revit versions older than 2026.
 
 **Original `.addin` manifest:**
 
@@ -245,13 +251,16 @@ Currently, the SDK removes the `ManifestSettings` node for Revit versions older 
 </RevitAddIns>
 ```
 
-Target is triggered automatically when the `PublishAddin` target runs.
+The SDK patches the manifest when the `PublishAddin` target runs.
 
 ## Implicit global usings
 
-By default, included a target for generating implicit global Usings depending on the project references. Helps to reduce the frequent use of `using` in a project.
+By default, the SDK generates implicit global usings from the project references.
+The global usings reduce the number of `using` directives in a project.
 
-| Global Using                                | Enabled by reference            |
+Each global using appears only when the project references its library:
+
+| Global using                                | Enabled by reference            |
 |---------------------------------------------|---------------------------------|
 | using Autodesk.Revit.DB;                    | RevitAPI.dll                    |
 | using JetBrains.Annotations;                | JetBrains.Annotations.dll       |
@@ -288,7 +297,7 @@ To configure a default debug profile that launches the target Revit version, ena
 </PropertyGroup>
 ```
 
-If you want to run Revit in a different language or installed in a different directory, also override some properties.:
+To run Revit in a different language or from a different installation directory, also set `StartProgram` and `StartArguments`:
 
 ```xml
 <PropertyGroup>
@@ -299,7 +308,7 @@ If you want to run Revit in a different language or installed in a different dir
 
 ## Configuration
 
-This Sdk overrides some Microsoft Sdk properties for the optimal add-in development:
+The SDK overrides the following properties of the Microsoft SDK:
 
 | Property                          | Default value | Description                                                                              |
 |-----------------------------------|---------------|------------------------------------------------------------------------------------------|
@@ -313,7 +322,7 @@ This Sdk overrides some Microsoft Sdk properties for the optimal add-in developm
 | DebugSymbols                      | _dynamic_     | Enabled for Debug configurations.                                                        |
 | DebugType                         | _dynamic_     | `portable` for Debug, `none` for Release configurations.                                 |
 
-These properties are automatically applied to the `.csproj` file, but can be overriden:
+To override a property, set it in the `.csproj` file:
 
 ```xml
 <PropertyGroup>
@@ -322,9 +331,10 @@ These properties are automatically applied to the `.csproj` file, but can be ove
 </PropertyGroup>
 ```
 
-\** When packing/publishing a NuGet package (if `PackageType` or `PackageId` is specified), the SDK forces `AppendTargetFrameworkToOutputPath=true` to keep outputs separated by TFM.
+\** If the project specifies `PackageType` or `PackageId` to pack or publish a NuGet package, the SDK sets `AppendTargetFrameworkToOutputPath=true`.
+Each TFM then gets a separate output folder.
 
-**TargetFramework default values:**
+The default `TargetFramework` follows the Revit version:
 
 | RevitVersion | TargetFramework    |
 |--------------|--------------------|

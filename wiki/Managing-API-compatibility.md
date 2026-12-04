@@ -1,9 +1,9 @@
-## Table of content
+## Table of contents
 
 <!-- TOC -->
 * [Conditional compilation for a specific Revit version](#conditional-compilation-for-a-specific-revit-version)
   * [Examples](#examples)
-* [Managing Supported Revit Versions](#managing-supported-revit-versions)
+* [Managing supported Revit versions](#managing-supported-revit-versions)
   * [Solution configurations](#solution-configurations)
   * [Project configurations](#project-configurations)
 * [API references](#api-references)
@@ -11,7 +11,7 @@
 
 ## Conditional compilation for a specific Revit version
 
-To write code compatible with different Revit versions, use the directives **#if**, **#elif**, **#else**, **#endif**.
+To write code compatible with different Revit versions, use the **#if**, **#elif**, **#else**, and **#endif** directives.
 
 ```c#
 #if REVIT2027
@@ -19,15 +19,14 @@ To write code compatible with different Revit versions, use the directives **#if
 #endif
 ```
 
-To target a specific Revit version, set the solution configuration in your IDE interface to match that version.
-E.g., select the `Debug.R27` configuration for the Revit 2027 API.
+To target a specific Revit version, select the solution configuration of that version in your IDE.
+For example, select the `Debug.R27` configuration for the Revit 2027 API.
 
-The project has available constants such as `REVIT2027`, `REVIT2027_OR_GREATER`.
-Create conditions, experiment to achieve the desired result.
+The project defines constants such as `REVIT2027` and `REVIT2027_OR_GREATER`.
+Combine them in conditions to get the result you need.
 
 > [!NOTE]
-> For generating directives, a Revit MSBuild SDK is used.
-> You can find more detailed documentation about it here: [Revit MSBuild SDK](MsBuild-Sdk)
+> The [Revit MSBuild SDK](MsBuild-Sdk#preprocessor-symbols) generates these constants.
 
 ### Examples
 
@@ -41,7 +40,7 @@ To support the latest APIs in legacy Revit versions:
 #endif
 ```
 
-`#if REVIT2021_OR_GREATER` compiles a block of code for Revit versions 21, 22, 23 and greater.
+`#if REVIT2021_OR_GREATER` compiles a block of code for Revit versions 21, 22, 23, and greater.
 
 To support removed APIs in newer versions of Revit, you can invert the constant:
 
@@ -51,21 +50,21 @@ To support removed APIs in newer versions of Revit, you can invert the constant:
 #endif
 ```
 
-`#if !REVIT2023_OR_GREATER` compiles a block of code for Revit versions 22, 21, 20 and lower.
+`#if !REVIT2023_OR_GREATER` compiles a block of code for Revit versions 22, 21, 20, and lower.
 
-## Managing Supported Revit Versions
+## Managing supported Revit versions
 
-To extend or reduce the range of supported Revit API versions, you need to update the solution and project configurations.
+To add or remove supported Revit API versions, update the solution and project configurations.
 
 ### Solution configurations
 
-Solution configurations determine which projects are built and how they are configured. 
+Solution configurations determine which projects are built and how they are configured.
 
 To support multiple Revit versions:
 - Open the `.sln` file.
 - Add or remove configurations for each Revit version.
 
-Example:
+For example, a solution for Revit 2025-2027 has six configurations:
 
 ```text
 GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -78,20 +77,21 @@ GlobalSection(SolutionConfigurationPlatforms) = preSolution
 EndGlobalSection
 ```
 
-For example `Debug.R27` is the Debug configuration for Revit 2027 version.
+Each name combines the build type and the Revit version: `Debug.R27` is the Debug configuration for Revit 2027.
 
 > [!TIP]  
-> If you are just ending maintenance for some version, removing the Solution configurations without modifying the Project configurations is enough.
+> To end the maintenance of a version, remove its solution configurations.
+> The project configurations can stay unchanged.
 
 ### Project configurations
 
 Project configurations define build conditions for specific versions.
 
 To add or remove support:
-- Open `.csproj` file
+- Open the `.csproj` file.
 - Add or remove configurations for Debug and Release builds.
 
-Example:
+The project lists the same configurations:
 
 ```xml
 <PropertyGroup>
@@ -101,11 +101,13 @@ Example:
 ```
 
 > [!IMPORTANT]  
-> Edit the `.csproj` file only manually, IDEs often break configurations.
+> Edit the configurations in the `.csproj` file only by hand.
+> IDEs often break them.
 
-Revit [MSBuild SDK](https://www.nuget.org/packages/Nice3point.Revit.Sdk) automatically sets the required `TargetFramework` based on the `RevitVersion`, extracted from the solution configuration name. 
+The Revit [MSBuild SDK](https://www.nuget.org/packages/Nice3point.Revit.Sdk) sets the `TargetFramework` from the `RevitVersion`.
+The SDK takes the `RevitVersion` from the name of the solution configuration.
 
-If you need to add support for an unreleased or unsupported version of Revit that the SDK doesn't yet know about, you can add a conditional block to specify the `TargetFramework` manually:
+To support a Revit version that the SDK doesn't know yet, such as an unreleased version, set the `TargetFramework` in a conditional block:
 
 ```xml
 <PropertyGroup>
@@ -115,13 +117,13 @@ If you need to add support for an unreleased or unsupported version of Revit tha
 
 ## API references
 
-To support CI/CD pipelines and build a project for Revit versions not installed on your computer, use Nuget packages.
+To build the project for Revit versions that aren't installed on your computer, such as in a CI/CD pipeline, use NuGet packages.
 
 > [!NOTE]   
-> Revit API dependencies are available in the [Revit.API](https://github.com/Nice3point/RevitApi) repository.
+> The [Revit.API](https://github.com/Nice3point/RevitApi) repository publishes the Revit API packages.
 
-The Nuget package version must include wildcards `Version="$(RevitVersion).*"` to automatically include adding a specific package version, depending on the selected solution
-configuration.
+The package version must contain the `Version="$(RevitVersion).*"` wildcard.
+The wildcard selects the package version of the Revit version that the solution configuration targets.
 
 ```xml
 <ItemGroup>
