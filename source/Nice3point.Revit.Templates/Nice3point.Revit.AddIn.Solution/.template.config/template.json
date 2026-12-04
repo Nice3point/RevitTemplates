@@ -39,7 +39,7 @@
         {
           "choice": "Disabled",
           "displayName": "Disabled",
-          "description": "Pipeline not used"
+          "description": "No pipeline"
         },
         {
           "choice": "Azure",

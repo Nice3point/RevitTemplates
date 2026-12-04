@@ -28,7 +28,7 @@
       "type": "parameter",
       "displayName": "Dependency Injection",
       "datatype": "choice",
-      "description": "Dependency Injection implementation the defaults are applied to",
+      "description": "Dependency Injection implementation that the defaults extend",
       "choices": [
         {
           "choice": "container",

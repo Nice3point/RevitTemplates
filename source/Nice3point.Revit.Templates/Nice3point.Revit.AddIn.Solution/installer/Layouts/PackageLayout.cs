@@ -9,7 +9,10 @@ namespace Installer.Layouts;
 /// <summary>
 ///     Provides extension methods for <see cref="InstallerManifest" /> to create the package of an installation scope.
 /// </summary>
-/// <remarks>The SingleUser package installs for the current user, and the MultiUser package installs for all users.</remarks>
+/// <remarks>
+///     The SingleUser package installs the add-in for the current user.
+///     The MultiUser package installs the add-in for all users.
+/// </remarks>
 public static class PackageLayout
 {
     /// <summary>

@@ -10,6 +10,9 @@ namespace Microsoft.Extensions.Hosting;
 [PublicAPI]
 public static class ServiceDefaultsRegistration
 {
+    /// <summary>
+    ///     Defines extensions for <see cref="IHostApplicationBuilder" />.
+    /// </summary>
     /// <typeparam name="TBuilder">The host application builder type.</typeparam>
     /// <param name="builder">The host application builder.</param>
     extension<TBuilder>(TBuilder builder) where TBuilder : IHostApplicationBuilder

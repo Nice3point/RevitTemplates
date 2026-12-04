@@ -27,7 +27,7 @@ public sealed partial class ModelessModuleViewModel(ElementMetadataExtractionSer
     {
         ShowSummaryEvent.Raise();
 
-        logger.LogInformation("Selection successful");
+        logger.LogInformation("The element is selected.");
     }
 
     [RelayCommand]
@@ -35,19 +35,19 @@ public sealed partial class ModelessModuleViewModel(ElementMetadataExtractionSer
     {
         var deletedId = await DeleteElementAsyncEvent.RaiseAsync();
 
-        logger.LogInformation("Deletion successful");
+        logger.LogInformation("The element is deleted.");
         TaskDialog.Show("Deleted element", $"ID: {deletedId}");
     }
 
     [RelayCommand]
     private async Task SelectDelayedElementAsync()
     {
-        Status = "Wait 2 second...";
+        Status = "Wait 2 seconds...";
         await Task.Delay(TimeSpan.FromSeconds(2));
 
         await SelectDelayedElementAsyncEvent.RaiseAsync();
 
-        logger.LogInformation("Selection successful");
+        logger.LogInformation("The element is selected.");
         Status = string.Empty;
     }
 

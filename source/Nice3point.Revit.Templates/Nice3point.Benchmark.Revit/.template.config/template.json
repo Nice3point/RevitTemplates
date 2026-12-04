@@ -6,7 +6,7 @@
   "identity": "Nice3point.BenchmarkDotNet.Revit",
   "defaultName": "RevitBenchmark",
   "sourceName": "Nice3point.Benchmark.Revit.1",
-  "description": "Template for creating performance benchmarks for Revit API",
+  "description": "Template for creating performance benchmarks for the Revit API",
   "classifications": [
     "Revit",
     "Desktop",

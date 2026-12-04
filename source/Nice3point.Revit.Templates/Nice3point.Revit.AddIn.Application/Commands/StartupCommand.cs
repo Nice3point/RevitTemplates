@@ -23,7 +23,7 @@ public class StartupCommand : ExternalCommand
     {
 #if (isCommandAddin && diHosting)
         await Host.StartAsync();
-        // Resolve a module service from Host and invoke it here, e.g. Host.GetService<TService>()
+        // Resolve a module service with Host.GetService<TService>() and invoke it here.
         await Host.StopAsync();
 #elseif (isCommandAddin && useDi)
         Host.Start();

@@ -9,7 +9,7 @@ using RevitAddIn.Views;
 namespace RevitAddIn.Commands;
 
 /// <summary>
-///     Provides the Revit external command entry point. invoked from the Revit interface
+///     Provides the Revit external command entry point.
 /// </summary>
 [UsedImplicitly]
 [Transaction(TransactionMode.Manual)]

@@ -19,14 +19,15 @@ public sealed class ResolveConfigurationsModule : Module<string[]>
             .Where(configuration => configuration.Contains("Release.R", StringComparison.OrdinalIgnoreCase))
             .ToArray();
 
-        configurations.ShouldNotBeEmpty("Cannot resolve the Revit configurations. The solution has no configuration targeting a Revit version. Add a configuration such as 'Release.R26' to the solution.");
+        configurations.ShouldNotBeEmpty("Cannot resolve the Revit configurations. The solution has no configuration that targets a Revit version. Add a configuration such as 'Release.R26' to the solution.");
 
         return configurations;
     }
 
     /// <summary>
-    ///     Loads the solution from the repository. If the repository contains both formats, the <c>.slnx</c> file takes precedence.
+    ///     Loads the solution from the repository.
     /// </summary>
+    /// <remarks>If the repository contains both formats, the method loads the <c>.slnx</c> file.</remarks>
     private static async Task<SolutionModel> LoadSolutionModelAsync(IModuleContext context, CancellationToken cancellationToken)
     {
         var repository = await context.Tools.Git.Information.GetRequiredInfoAsync(cancellationToken);

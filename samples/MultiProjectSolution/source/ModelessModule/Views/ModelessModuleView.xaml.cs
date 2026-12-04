@@ -18,7 +18,7 @@ public sealed partial class ModelessModuleView :
     /// <summary>
     ///     Initializes a new instance of the <see cref="ModelessModuleView" /> class.
     /// </summary>
-    /// <param name="viewModel">The view model associated with the window.</param>
+    /// <param name="viewModel">The view model that the window binds to.</param>
     /// <param name="messenger">The messenger for window visibility requests.</param>
     public ModelessModuleView(ModelessModuleViewModel viewModel, IMessenger messenger)
     {

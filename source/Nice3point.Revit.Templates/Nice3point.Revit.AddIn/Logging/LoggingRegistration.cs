@@ -35,6 +35,9 @@ namespace Nice3point.Revit.AddIn._1.Logging;
 public static class LoggingRegistration
 {
 #if (diContainer)
+    /// <summary>
+    ///     Defines extensions for <see cref="IServiceCollection" />.
+    /// </summary>
     /// <param name="services">The <see cref="IServiceCollection" /> to add the services to.</param>
     extension(IServiceCollection services)
     {
@@ -59,6 +62,9 @@ public static class LoggingRegistration
         }
     }
 #elseif (diHosting)
+    /// <summary>
+    ///     Defines extensions for <see cref="IHostApplicationBuilder" />.
+    /// </summary>
     /// <typeparam name="TBuilder">The host application builder type.</typeparam>
     /// <param name="builder">The host application builder.</param>
     extension<TBuilder>(TBuilder builder) where TBuilder : IHostApplicationBuilder

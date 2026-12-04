@@ -38,7 +38,7 @@ public sealed partial class RevitAddInViewModel : ObservableObject
     [RelayCommand]
     private async Task SelectDelayedElementAsync()
     {
-        Status = "Wait 2 second...";
+        Status = "Wait 2 seconds...";
         await Task.Delay(TimeSpan.FromSeconds(2));
 
         await SelectDelayedElementAsyncEvent.RaiseAsync();

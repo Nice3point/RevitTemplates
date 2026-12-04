@@ -33,7 +33,7 @@ public sealed class ElementMetadataExtractionService(ILogger<ElementMetadataExtr
             var geometry = element.get_Geometry(new Options { DetailLevel = ViewDetailLevel.Fine });
             if (geometry is null)
             {
-                logger.LogWarning("No geometry found for element {ElementId}", element.Id);
+                logger.LogWarning("Element {ElementId} has no geometry.", element.Id);
                 return 0;
             }
 
@@ -41,7 +41,7 @@ public sealed class ElementMetadataExtractionService(ILogger<ElementMetadataExtr
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Error calculating volume for element {ElementId}", element.Id);
+            logger.LogError(exception, "The volume of element {ElementId} cannot be calculated.", element.Id);
             return 0;
         }
     }

@@ -32,10 +32,10 @@ public static class Host
             DisableDefaults = true
         });
 
-        //Service defaults
+        // Service defaults
         builder.AddServiceDefaults();
 
-        //MVVM services
+        // MVVM services
         builder.Services.AddScoped<ModalModuleView>();
         builder.Services.AddScoped<ModalModuleViewModel>();
         builder.Services.AddScoped<ModelessModuleView>();

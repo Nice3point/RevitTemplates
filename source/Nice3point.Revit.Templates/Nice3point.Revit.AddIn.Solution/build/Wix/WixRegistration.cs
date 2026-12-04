@@ -7,7 +7,7 @@ using ModularPipelines.Attributes;
 namespace Build.Wix;
 
 /// <summary>
-///     Provides the registration of the WiX Toolset commands in the pipeline.
+///     Provides the method that registers the WiX Toolset commands in the pipeline.
 /// </summary>
 public static class WixRegistration
 {

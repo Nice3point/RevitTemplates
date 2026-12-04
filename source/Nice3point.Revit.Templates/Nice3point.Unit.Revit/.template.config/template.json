@@ -6,7 +6,7 @@
   "identity": "Nice3point.TUnit.Revit",
   "defaultName": "RevitTests",
   "sourceName": "Nice3point.Unit.Revit.1",
-  "description": "Template for creating unit tests for Revit API",
+  "description": "Template for creating unit tests for the Revit API",
   "classifications": [
     "Revit",
     "Desktop",

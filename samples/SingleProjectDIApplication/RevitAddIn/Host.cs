@@ -12,7 +12,7 @@ public static class Host
     private static IServiceProvider? _serviceProvider;
 
     /// <summary>
-    ///     Registers the add-in services and starts the host.
+    ///     Registers the add-in services and builds the service provider.
     /// </summary>
     public static void Start()
     {

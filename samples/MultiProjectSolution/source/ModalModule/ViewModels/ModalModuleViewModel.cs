@@ -27,7 +27,7 @@ public sealed partial class ModalModuleViewModel(ILogger<ModalModuleViewModel> l
         activeDocument.ProjectInformation.Name = ProjectName;
 
         transaction.Commit();
-        logger.LogInformation("Saving successful");
+        logger.LogInformation("The project name is saved.");
 
         var snapshot = new ProjectMetadata(ProjectName);
         logger.LogInformation("{Info}", JsonSerializer.Serialize(snapshot, serializerOptions.Value));

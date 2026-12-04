@@ -26,6 +26,9 @@ namespace RevitAddIn.ServiceDefaults.Logging;
 /// </example>
 public static class LoggingRegistration
 {
+    /// <summary>
+    ///     Defines extensions for <see cref="IHostApplicationBuilder" />.
+    /// </summary>
     /// <typeparam name="TBuilder">The host application builder type.</typeparam>
     /// <param name="builder">The host application builder.</param>
     extension<TBuilder>(TBuilder builder) where TBuilder : IHostApplicationBuilder

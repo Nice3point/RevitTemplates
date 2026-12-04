@@ -25,7 +25,10 @@ public static class FeatureLayout
         /// <returns>The directories to install.</returns>
         /// <exception cref="DirectoryNotFoundException">The base directory of a file set doesn't exist.</exception>
         /// <exception cref="InvalidDataException">A file set matches no files.</exception>
-        /// <remarks>The feature tree contains one feature per Revit version, and the user can change the installation directory of each feature.</remarks>
+        /// <remarks>
+        ///     The feature tree contains one feature per Revit version.
+        ///     The user can change the installation directory of each feature.
+        /// </remarks>
         public Dir[] CreateFeatureLayout(DirectoryInfo contentRoot, InstallScope scope, MediaLayout mediaLayout)
         {
             var revitFeature = new Feature

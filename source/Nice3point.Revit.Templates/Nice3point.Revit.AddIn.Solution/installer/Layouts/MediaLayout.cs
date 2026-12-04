@@ -6,10 +6,7 @@ namespace Installer.Layouts;
 /// <summary>
 ///     Represents the cabinet files of the installer packages, one cabinet per file set role.
 /// </summary>
-/// <remarks>
-///     Windows Installer copies the files of the cabinets in the order of their disk IDs.
-///     The roles are installed in the order in which they appear in the manifest.
-/// </remarks>
+/// <remarks>The roles are installed in the order in which they appear in the manifest.</remarks>
 public sealed class MediaLayout
 {
     private readonly string[] _roles;

@@ -6,7 +6,7 @@
   "identity": "Nice3point.Revit.AddIn",
   "defaultName": "RevitAddIn",
   "sourceName": "Nice3point.Revit.AddIn.1",
-  "description": "Template for creating single-project Revit add-in",
+  "description": "Template for creating a single-project Revit add-in",
   "classifications": [
     "Revit",
     "Desktop",
@@ -31,7 +31,7 @@
       "type": "parameter",
       "displayName": "Add-In type",
       "datatype": "choice",
-      "description": "Manifest registration type determining the add-in entry point",
+      "description": "Manifest registration type that determines the add-in entry point",
       "choices": [
         {
           "choice": "application",
@@ -67,7 +67,7 @@
         {
           "choice": "disabled",
           "displayName": "Disabled",
-          "description": "The add-in will not use DI"
+          "description": "The add-in does not use dependency injection"
         },
         {
           "choice": "container",
@@ -190,7 +190,7 @@
     },
     {
       "condition": "isCommandAddin && HostIdentifier != \"dotnetcli\" && HostIdentifier != \"dotnetcli-preview\"",
-      "description": "Opens Command.cs in the editor",
+      "description": "Opens StartupCommand.cs in the editor",
       "manualInstructions": [],
       "actionId": "84C0DA21-51C8-4541-9940-6CA19AF04EE6",
       "args": {

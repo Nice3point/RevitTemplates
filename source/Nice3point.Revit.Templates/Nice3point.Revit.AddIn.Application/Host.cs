@@ -22,7 +22,11 @@ public static class Host
 #endif
 
     /// <summary>
+#if (diHosting)
     ///     Registers the add-in services and starts the host.
+#else
+    ///     Registers the add-in services and builds the service provider.
+#endif
     /// </summary>
 #if (diHosting && (isApplicationAddin || isCommandAddin))
     /// <returns>A task that represents the asynchronous host startup operation.</returns>

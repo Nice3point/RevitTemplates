@@ -11,6 +11,9 @@ namespace RevitAddIn.ServiceDefaults.Serialization;
 [PublicAPI]
 public static class SerializerRegistration
 {
+    /// <summary>
+    ///     Defines extensions for <see cref="IHostApplicationBuilder" />.
+    /// </summary>
     /// <typeparam name="TBuilder">The host application builder type.</typeparam>
     /// <param name="builder">The host application builder.</param>
     extension<TBuilder>(TBuilder builder) where TBuilder : IHostApplicationBuilder
@@ -19,7 +22,7 @@ public static class SerializerRegistration
         ///     Configures the JSON serializer options of the application.
         /// </summary>
         /// <returns>The <typeparamref name="TBuilder" /> for chaining.</returns>
-        /// <remarks>The options reach a consumer through <see cref="Microsoft.Extensions.Options.IOptions{TOptions}" />.</remarks>
+        /// <remarks>A consumer resolves the options through <see cref="Microsoft.Extensions.Options.IOptions{TOptions}" />.</remarks>
         public TBuilder ConfigureJsonSerializer()
         {
             builder.Services.Configure<JsonSerializerOptions>(options =>

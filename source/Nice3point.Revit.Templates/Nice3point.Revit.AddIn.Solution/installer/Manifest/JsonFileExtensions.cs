@@ -24,7 +24,7 @@ public static class JsonFileExtensions
         /// <returns>The deserialized value.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="typeInfo" /> is <see langword="null" />.</exception>
         /// <exception cref="FileNotFoundException">The file doesn't exist.</exception>
-        /// <exception cref="JsonException">The file contains JSON that is not valid, or the JSON lacks a required property.</exception>
+        /// <exception cref="JsonException">The file contains JSON that is not valid or that lacks a required property.</exception>
         /// <exception cref="InvalidDataException">The file contains the JSON <c>null</c> literal.</exception>
         public T ReadJson<T>(JsonTypeInfo<T> typeInfo)
         {

@@ -10,7 +10,7 @@ public sealed partial class Module1View
     /// <summary>
     ///     Initializes a new instance of the <see cref="Module1View" /> class.
     /// </summary>
-    /// <param name="viewModel">The view model associated with the window.</param>
+    /// <param name="viewModel">The view model that the window binds to.</param>
     public Module1View(Module1ViewModel viewModel)
     {
         DataContext = viewModel;

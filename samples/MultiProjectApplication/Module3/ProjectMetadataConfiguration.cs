@@ -14,7 +14,7 @@ public static class ProjectMetadataConfiguration
     public static readonly Guid Identity = new("0E73AF93-E7F3-42E6-9BA5-AFC1CA23D42B");
 
     /// <summary>
-    ///     Gets the registered schema, or registers the schema if it doesn't exist.
+    ///     Gets the registered schema or registers the schema if it doesn't exist.
     /// </summary>
     /// <returns>The schema of the project metadata.</returns>
     public static Schema Create()

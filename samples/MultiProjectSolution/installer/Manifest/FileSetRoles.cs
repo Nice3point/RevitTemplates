@@ -3,9 +3,9 @@ using JetBrains.Annotations;
 namespace Installer.Manifest;
 
 /// <summary>
-///     Provides the roles of the file sets the build pipeline writes to the installer manifest.
+///     Defines the roles of the file sets that the build pipeline writes to the installer manifest.
 /// </summary>
-/// <remarks>The role selects the cabinet of the files and the order in which Windows Installer installs them.</remarks>
+/// <remarks>The role determines the order in which Windows Installer installs the files.</remarks>
 [PublicAPI]
 public static class FileSetRoles
 {
@@ -15,7 +15,8 @@ public static class FileSetRoles
     public const string Payload = "payload";
 
     /// <summary>
-    ///     The add-in manifest Revit loads, installed after the payload it refers to.
+    ///     The add-in manifest that Revit loads.
     /// </summary>
+    /// <remarks>Windows Installer installs the add-in manifest after the payload it refers to.</remarks>
     public const string AddinManifest = "addin";
 }
