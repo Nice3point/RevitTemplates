@@ -32,7 +32,6 @@ public sealed partial class CreateInstallerModule(IOptions<BuildOptions> buildOp
 
         var wixTarget = new FilePath(Projects.RevitAddIn.FullName);
         var wixInstaller = new FilePath(Projects.Installer.FullName);
-        var wixToolFolder = await InstallWixAsync(context, cancellationToken);
 
         await context.Tools.DotNet.BuildAsync(new DotNetBuildOptions
         {
@@ -62,19 +61,26 @@ public sealed partial class CreateInstallerModule(IOptions<BuildOptions> buildOp
 
         var manifestFile = await WriteManifestAsync(wixTarget.NameWithoutExtension, contentRoot, targetDirectories, outputFolder, versioning, cancellationToken);
 
-        await context.Shell.RunAsync(
-            builderFile.Path,
-            [manifestFile.Path],
-            new CommandExecutionOptions
-            {
-                WorkingDirectory = repository.Root.Path,
-                EnvironmentVariables = new Dictionary<string, string?>
+        var wixToolFolder = FolderPath.CreateTemporaryFolder();
+        try
+        {
+            await InstallWixAsync(context, wixToolFolder, cancellationToken);
+            await context.Shell.RunAsync(
+                builderFile.Path,
+                [manifestFile.Path],
+                new CommandExecutionOptions
                 {
-                    { "PATH", $"{Environment.GetEnvironmentVariable("PATH")};{wixToolFolder}" }
-                }
-            }, cancellationToken);
-
-        await wixToolFolder.DeleteAsync(cancellationToken);
+                    WorkingDirectory = repository.Root.Path,
+                    EnvironmentVariables = new Dictionary<string, string?>
+                    {
+                        { "PATH", $"{Environment.GetEnvironmentVariable("PATH")};{wixToolFolder}" }
+                    }
+                }, cancellationToken);
+        }
+        finally
+        {
+            await wixToolFolder.DeleteAsync(cancellationToken);
+        }
 
         var outputFiles = outputFolder.GetFiles(file => file.Extension == ".msi").ToArray();
         outputFiles.ShouldNotBeEmpty($"Cannot create the installer. The installer project wrote no MSI packages to '{outputFolder.Path}'.");
@@ -147,11 +153,10 @@ public sealed partial class CreateInstallerModule(IOptions<BuildOptions> buildOp
     }
 
     /// <summary>
-    ///     Installs the WiX toolset to a temporary folder.
+    ///     Installs the WiX toolset to the specified folder.
     /// </summary>
-    private static async Task<FolderPath> InstallWixAsync(IModuleContext context, CancellationToken cancellationToken)
+    private static async Task InstallWixAsync(IModuleContext context, FolderPath wixToolFolder, CancellationToken cancellationToken)
     {
-        var wixToolFolder = FolderPath.CreateTemporaryFolder();
         await context.Tools.DotNet.Tool.InstallAsync(new DotNetToolInstallOptions("wix")
         {
             Version = "7.*",
@@ -171,8 +176,6 @@ public sealed partial class CreateInstallerModule(IOptions<BuildOptions> buildOp
             Tool = wixExe.Path,
             Global = true
         }, cancellationToken: cancellationToken);
-
-        return wixToolFolder;
     }
 
     /// <summary>
