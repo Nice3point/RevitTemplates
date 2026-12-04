@@ -2,9 +2,9 @@
 
     <!--
     ============================================================
-                            Publish Addin
+                            Publish add-in
     
-    Targets for publishing and cleaning up the add-in
+    Publishes the add-in and deploys it to Revit.
     ============================================================
     -->
 

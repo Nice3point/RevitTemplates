@@ -2,10 +2,9 @@
 
     <!--
     ============================================================
-                         Repack Output files
+                         Repack output files
 
-    Targets for repacking the published add-in into a single assembly.
-    The build output keeps the original assemblies.
+    Merges the published add-in and its dependencies into a single assembly.
     ============================================================
     -->
 
@@ -25,7 +24,7 @@
         </PropertyGroup>
 
         <Error Condition="!Exists('$(_ILRepackExecutable)')"
-               Text="ILRepack is required but not installed. Ensure that ILRepack PackageReference added in your project. If repacking is not needed, disable the IsRepackable property."/>
+               Text="The add-in cannot be repacked because ILRepack is not installed. Add a PackageReference to ILRepack, or set IsRepackable to false."/>
 
         <PropertyGroup>
             <_ILRepackHost>$(DOTNET_HOST_PATH)</_ILRepackHost>

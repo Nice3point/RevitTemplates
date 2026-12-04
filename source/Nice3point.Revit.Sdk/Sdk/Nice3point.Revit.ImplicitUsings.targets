@@ -4,7 +4,7 @@
     ============================================================
                             Implicit usings
 
-    Define implicit global usings
+    Defines the implicit global usings of a Revit add-in.
     ============================================================
     -->
 

@@ -4,7 +4,7 @@
     ============================================================
                             Common
     
-    Override Revit add-ins common properties
+    Overrides the common properties of a Revit add-in.
     ============================================================
     -->
 
@@ -27,7 +27,7 @@
 
     <!-- Validations -->
     <Target Name="ValidateRevitVersion" BeforeTargets="BeforeBuild;CollectPackageReferences" Condition="'$(RevitVersion)' == '-1'">
-        <Error Text="Target Revit version cannot be resolved. The configuration must contain a version number, for example: Release.R2026 or Release.R26."/>
+        <Error Text="The target Revit version cannot be resolved because the configuration name contains no version number. Add the Revit version to the configuration name, for example, Release.R2026 or Release.R26."/>
     </Target>
 
 </Project>

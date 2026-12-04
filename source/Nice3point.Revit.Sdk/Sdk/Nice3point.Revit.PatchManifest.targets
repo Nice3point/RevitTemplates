@@ -4,7 +4,7 @@
     ============================================================
                             PatchManifest
 
-    Patch the Revit .addin manifest, for backwards compatibility
+    Patches the .addin manifest for compatibility between Revit versions.
     ============================================================
     -->
 

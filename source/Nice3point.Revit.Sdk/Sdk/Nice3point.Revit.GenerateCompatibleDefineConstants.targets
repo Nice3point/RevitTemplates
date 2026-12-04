@@ -4,7 +4,7 @@
     ============================================================
             GenerateRevitCompatibleDefineConstants
 
-    Generate implicit define constants and OR_GREATER constants
+    Defines the preprocessor symbols for conditional compilation across Revit versions.
     ============================================================
     -->
 
