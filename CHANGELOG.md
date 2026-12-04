@@ -127,7 +127,6 @@ foreach (var scope in scopes)
 - `Project.Media` declares the cabinets of a package.
 - A package installs no empty directory.
   If the file sets exclude every file of a directory in the publish output, for example a directory with only `.pdb` files, the package skips the directory.
-- Uninstalling a package removes every empty directory that the package created.
 
 ### Other changes
 

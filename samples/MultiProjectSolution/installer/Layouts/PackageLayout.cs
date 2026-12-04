@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using Installer.Manifest;
 using WixSharp;
 using WixSharp.CommonTasks;
@@ -59,31 +58,8 @@ public static class PackageLayout
 
             project.RemoveDialogsBetween(NativeDialogs.WelcomeDlg, NativeDialogs.CustomizeDlg);
             project.ResolveWildCards(pruneEmptyDirectories: true);
-            project.WixSourceGenerated += WriteFolderRemovalToWixSource;
 
             return project;
-        }
-    }
-
-    /// <summary>
-    ///     Adds the removal of each installed directory on uninstall to the generated WiX source.
-    /// </summary>
-    /// <remarks>Windows Installer removes a directory it created only when a component of the directory declares the removal.</remarks>
-    private static void WriteFolderRemovalToWixSource(XDocument document)
-    {
-        var directories = document.FindAll("Directory");
-        foreach (var directory in directories)
-        {
-            var component = directory.Elements().FirstOrDefault(static element => element.HasLocalName("Component") && element.Elements().Any(static child => child.HasLocalName("File")));
-            if (component is null)
-            {
-                continue;
-            }
-
-            var directoryId = directory.Attribute("Id")!.Value;
-            component.Add(new XElement(directory.Name.Namespace + "RemoveFolder",
-                new XAttribute("Id", $"Remove_{directoryId}"),
-                new XAttribute("On", "uninstall")));
         }
     }
 }
