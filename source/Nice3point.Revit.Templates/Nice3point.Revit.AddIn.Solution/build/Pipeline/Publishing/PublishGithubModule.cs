@@ -65,7 +65,7 @@ public sealed class PublishGithubModule : Module
         await targetFiles
             .ForEachAsync(async file =>
             {
-                await using var stream = file.GetStream();
+                await using var stream = file.GetStream(FileAccess.Read);
                 var asset = new ReleaseAssetUpload
                 {
                     ContentType = "application/octet-stream",
