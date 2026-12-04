@@ -6,7 +6,7 @@ namespace Build.Pipeline.Publishing;
 /// <summary>
 ///     Represents the pipeline step that formats the release notes for the NuGet package.
 /// </summary>
-/// <remarks>The step removes the Markdown syntax that NuGet does not render, and escapes the characters that the MSBuild property syntax reserves.</remarks>
+/// <remarks>The step removes the Markdown syntax that NuGet does not render and escapes the characters that the MSBuild property syntax reserves.</remarks>
 [DependsOn<GenerateChangelogModule>]
 public sealed partial class GenerateNugetChangelogModule : Module<string>
 {

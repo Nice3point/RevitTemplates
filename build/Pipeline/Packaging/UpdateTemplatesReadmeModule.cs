@@ -3,9 +3,12 @@ using ModularPipelines.Context;
 namespace Build.Pipeline.Packaging;
 
 /// <summary>
-///     Represents the pipeline step that removes the logo block from the readme of the NuGet packages.
+///     Represents the pipeline step that prepares the readme of the repository for the NuGet packages.
 /// </summary>
-/// <remarks>The step returns the original readme, and <see cref="RestoreTemplatesReadmeModule" /> writes it back after the packages are packed.</remarks>
+/// <remarks>
+///     The step returns the original readme.
+///     <see cref="RestoreTemplatesReadmeModule" /> writes it back after the packages are packed.
+/// </remarks>
 public sealed class UpdateTemplatesReadmeModule : Module<string>
 {
     /// <inheritdoc />

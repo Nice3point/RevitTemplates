@@ -13,7 +13,10 @@ namespace Build.Pipeline.Packaging;
 /// <summary>
 ///     Represents the pipeline step that packs the templates NuGet package.
 /// </summary>
-/// <remarks>The step pins the template projects to the SDK of the same version while it packs, and restores the project files from Git afterward.</remarks>
+/// <remarks>
+///     The templates in the package reference the SDK package of the same version.
+///     The step discards the unstaged changes of the template project files.
+/// </remarks>
 [DependsOn<ResolveVersioningModule>]
 [DependsOn<UpdateTemplatesReadmeModule>(Optional = true)]
 [DependsOn<CleanProjectModule>(Optional = true)]
