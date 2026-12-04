@@ -1,62 +1,65 @@
-# 7.0.0
+# 6.4.0
 
-Version 7.0 brings ModularPipelines 4.0 and .NET 11 to the build of the Solution template: preview a release before a single step runs, build only the bundle, or export the dependency graph, all from the command line.
-A missing setting stops the build the moment it starts, long before the add-in is compiled for every Revit version.
-In existing projects, update the SDK version, and follow the [migration guide](#migration-guide) to update a solution.
+The Solution template now builds with ModularPipelines 4.0 and .NET 11.
+
+The build shows its plan before it does any work: preview a whole release without touching GitHub, build only the bundle, or draw the pipeline as a graph, all from the command line.
+To move an existing solution to the new build, follow the [migration guide](#migration-guide).
 
 ## Templates
 
 ### ModularPipelines 4.0 and .NET 11
 
-The build project of a solution runs on ModularPipelines 4.0 and targets .NET 11.
-The build accepts the command-line options of ModularPipelines next to its commands: `compile`, `pack`, `test`, and `publish`.
-The new `compile` command compiles the solution for every Revit version, as in `dotnet run -- compile --dry-run`.
+The build of the Solution template runs on ModularPipelines 4.0 and .NET 11.
+Every option of the ModularPipelines command line works next to the `compile`, `pack`, `test`, and `publish` commands of the build.
+`compile` is new: `dotnet run -- compile` builds the add-in for every Revit version.
 
-#### Preview a release without running it
+#### See the release before it happens
 
-`--dry-run` prints the steps in the order they run, the reason a step is skipped, and an estimate of its duration.
-No step runs, and no release is created:
+Add `--dry-run` to any command, and the build prints its plan: every step in the order it runs, the reason a step is skipped, and the time each step should take.
+Nothing compiles, nothing is uploaded, and no release appears on GitHub:
 
 ```shell
 dotnet run -- pack publish --dry-run
 ```
 
-#### Run a single step
+#### Run exactly the step you need
 
-`--module` runs one step and the steps it depends on.
-The following command builds the bundle and skips the installer:
+Need only the Autodesk Store bundle?
+`--module` runs one step together with the steps it depends on and skips everything else:
 
 ```shell
 dotnet run -- pack --module CreateBundleModule
 ```
 
-`--list-modules` lists the steps of the arguments with their dependencies:
+Not sure what a step is called?
+`--list-modules` prints every step of a command with its dependencies:
 
 ```shell
 dotnet run -- pack --list-modules
 ```
 
-#### Export the dependency graph
+#### The pipeline as a picture
 
-`--graph` writes the dependency graph of the steps to a Mermaid, DOT, or JSON file:
+`--graph` exports the dependencies between the steps to Mermaid, DOT, or JSON.
+Paste the Mermaid output into a pull request or a wiki page to show reviewers how a release runs:
 
 ```shell
 dotnet run -- pack publish --graph mermaid
 ```
 
-The ModularPipelines [command line](https://modularpipelines.tomlonghurst.dev/docs/how-to/command-line) page lists the other options, such as `--skip-module`.
+The ModularPipelines [command line](https://modularpipelines.tomlonghurst.dev/docs/how-to/command-line) reference lists the other options, such as `--skip-module`.
 
-### Settings checked at startup
+### Catch a missing setting before the first step
 
-The build checks `build/appsettings.json` when it starts and reports every missing setting before the first step runs.
-Before, an empty upgrade code stopped the installer step after the add-in was compiled for every Revit version:
+An empty upgrade code used to surface at the very end of `pack`, after the add-in had compiled for every Revit version.
+Now the build validates `build/appsettings.json` the moment it starts and reports every missing setting at once:
 
 ```text
 OptionsValidationException: UpgradeCode: The UpgradeCode field is required.
 ```
 
-A source generator implements the check from the validation attributes of the options class.
-To make a setting required, mark its property with `[Required]`:
+The check is source-generated from the validation attributes of the options class.
+To make your own setting required, mark its property with `[Required]`:
 
 ```c#
 public sealed class InstallerOptions
@@ -66,10 +69,10 @@ public sealed class InstallerOptions
 }
 ```
 
-### Build steps grouped by stage
+### A build that reads like a release
 
-The steps of the build are grouped by the stage of the release they belong to: `Versioning`, `Compilation`, `Testing`, `Packaging`, and `Publishing` in `build/Pipeline`.
-An options class is in the folder of the steps that read it: `InstallerOptions` is in `Packaging` with `CreateInstallerModule`.
+The steps of the build follow the stages of a release in `build/Pipeline`: `Versioning`, `Compilation`, `Testing`, `Packaging`, and `Publishing`.
+Each options class is next to the steps that read it: `InstallerOptions` is in `Packaging` with `CreateInstallerModule`.
 
 #### WiX commands
 
@@ -87,10 +90,11 @@ To run another WiX command, add its options record and a method to its command g
 
 ### Installer
 
-#### Typed manifest
+#### Compile-time checks for the installer manifest
 
 The build and the installer exchange the release data through one class.
-The installer project declares `InstallerManifest` in `installer/Manifest`, and the build project compiles the same files.
+The installer project declares `InstallerManifest` in `installer/Manifest`.
+The build project compiles the same files.
 A source-generated JSON context writes the manifest in the build and reads it in the installer:
 
 ```c#
@@ -105,12 +109,12 @@ public sealed record InstallerManifest
 }
 ```
 
-A renamed or missing property is a compile error in the build project, not a failure of the installer step at the end of `pack`.
+Rename or drop a property, and the build project stops compiling instead of the installer failing at the end of `pack`.
 To pass another value to the installer, such as the publisher name, add a `required` property to the manifest: the build doesn't compile until `CreateInstallerModule` sets it.
 
-#### A package per installation scope
+#### A separate package for each installation scope
 
-`installer/Layouts` defines the package of an installation scope, the feature of every Revit version, and the cabinets.
+The classes in `installer/Layouts` define the package of an installation scope, the feature of every Revit version, and the cabinets.
 `Program.cs` reads the manifest and builds a package for each scope:
 
 ```c#
@@ -123,7 +127,8 @@ foreach (var scope in scopes)
 }
 ```
 
-- The per-user and the per-machine packages are separate WixSharp projects. A setting of one package doesn't reach the other.
+- The per-user and the per-machine packages are separate WixSharp projects.
+  A setting of one package doesn't apply to the other.
 - `Project.Media` declares the cabinets of a package.
 - A package installs no empty directory.
   If the file sets exclude every file of a directory in the publish output, for example a directory with only `.pdb` files, the package skips the directory.
@@ -132,8 +137,8 @@ foreach (var scope in scopes)
 ### Other changes
 
 - The installer step deletes the temporary WiX folder even if the installer build fails.
-- The release step opens the assets it uploads to GitHub with read-only access.
-- The clean step is created only in a solution with the installer or the bundle, where `pack` runs it.
+- The release step opens the assets that it uploads to GitHub with read-only access.
+- The clean step runs with `pack` and exists only in a solution with the installer or the bundle.
 - `.gitignore` excludes `.modularpipelines`, the folder where ModularPipelines saves a report of every run.
 - The readme of the solution lists .NET 11 as a prerequisite and the commands of the build for the options of the solution.
 - Updated dependencies.
@@ -143,22 +148,15 @@ foreach (var scope in scopes)
 - Added .NET 11 support for MSBuild.
 - Updated dependencies.
 
-## Breaking changes
-
-- The build and installer projects require the .NET 11 SDK.
-- The build compiles the solution with the `compile` command. `dotnet run` without a command stops with `No modules are registered`.
-- The build steps use the ModularPipelines 4.0 API.
-- The `build/Modules` and `build/Options` folders are replaced by `build/Pipeline`, and the `Build.Modules` and `Build.Options` namespaces by `Build.Pipeline.*`.
-- The options of the build are classes that an `[OptionsValidator]` validator checks at startup. `ValidateDataAnnotations()` is removed.
-- The installer reads the manifest with `ReadJson()` and `InstallerJsonContext`. `ManifestReader` is removed.
-
 ## Migration guide
+
+A solution that you created earlier keeps its old build until you replace it with the steps below.
 
 ### Solution
 
-1. Install the .NET 11 SDK, and set the SDK version in `global.json` to `11.0.100`.
-2. Create a temporary solution with version 7.0.0 and the same options.
-   Replace the `build` and `installer` folders of your solution with its folders, and keep your `build/appsettings.json`: it stores the upgrade code of the installer.
+1. Install the .NET 11 SDK and set the SDK version in `global.json` to `11.0.100`.
+2. Create a temporary solution with version 6.4.0 and the same options.
+   Replace the `build` and `installer` folders of your solution with its folders and keep your `build/appsettings.json`: it stores the upgrade code of the installer.
 3. Add `/.modularpipelines/` to `.gitignore`.
 4. Run the build with the `compile` command in `.github/workflows/Compile.yml` and in the `.run/Compile.run.xml` configuration of Rider:
 
@@ -170,7 +168,7 @@ foreach (var scope in scopes)
    run: dotnet run -c Release -- compile
    ```
 
-5. Move every step of your own to a folder of `build/Pipeline`, and register it on the builder:
+5. Move each of your own steps to a folder of `build/Pipeline` and register it on the builder:
 
    ```c#
    // Before
@@ -184,7 +182,8 @@ foreach (var scope in scopes)
    await builder.RunAsync();
    ```
 
-6. Update the step to the ModularPipelines 4.0 API. The ModularPipelines [migration guide](https://modularpipelines.tomlonghurst.dev/docs/migrating-to-v4) lists every change:
+6. Update the step to the ModularPipelines 4.0 API.
+   The ModularPipelines [migration guide](https://modularpipelines.tomlonghurst.dev/docs/migrating-to-v4) lists every change:
 
    ```c#
    // Before
@@ -212,7 +211,7 @@ foreach (var scope in scopes)
    }
    ```
 
-7. Turn every options record of your own into a class with `set` properties, add a validator, and validate the options at startup:
+7. Turn each of your own options records into a class with `set` properties, add a validator, and validate the options at startup:
 
    ```c#
    // Before
